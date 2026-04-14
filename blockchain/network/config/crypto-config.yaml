@@ -1,0 +1,17 @@
+OrdererOrgs:
+  - Name: ElectionOrderer
+    Domain: election.com
+    EnableNodeOUs: true
+    Specs:
+      - Hostname: orderer
+
+PeerOrgs:
+  - Name: Election
+    Domain: election.com
+    EnableNodeOUs: true
+    Template:
+      Count: 1           # 1 peer for Phase 1; scale to 3+ for production
+      SANS:
+        - localhost
+    Users:
+      Count: 2           # Admin + application user

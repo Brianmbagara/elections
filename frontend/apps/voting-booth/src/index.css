@@ -1,0 +1,68 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --booth-bg:    #f8faff;
+  --booth-card:  #ffffff;
+  --booth-blue:  #1e3a8a;
+  --booth-green: #15803d;
+  --booth-text:  #0f172a;
+}
+
+@layer base {
+  * { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; }
+  html { scroll-behavior: smooth; }
+  body {
+    @apply antialiased;
+    background: var(--booth-bg);
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 16px;
+  }
+}
+
+@layer components {
+  /* Candidate card — large touch target, clear selection state */
+  .candidate-card {
+    @apply relative cursor-pointer rounded-2xl border-2 border-slate-200
+           bg-white p-4 transition-all duration-150 select-none
+           active:scale-95 focus:outline-none;
+    min-height: 160px;
+  }
+  .candidate-card:hover {
+    @apply border-blue-300 shadow-md;
+  }
+  .candidate-card.selected {
+    @apply border-blue-600 bg-blue-50;
+    box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.12);
+  }
+
+  /* Large accessible button for elderly voters */
+  .booth-btn-primary {
+    @apply w-full py-4 px-6 text-base font-semibold rounded-2xl
+           bg-[#1e3a8a] hover:bg-[#1e2d5e] active:bg-[#0f172a]
+           text-white transition-colors
+           focus:outline-none focus:ring-4 focus:ring-blue-200
+           disabled:opacity-40 disabled:cursor-not-allowed;
+    min-height: 56px;
+  }
+  .booth-btn-secondary {
+    @apply w-full py-4 px-6 text-base font-semibold rounded-2xl
+           border-2 border-slate-300 hover:border-slate-400
+           bg-white hover:bg-slate-50 text-slate-700
+           transition-colors
+           focus:outline-none focus:ring-4 focus:ring-slate-200
+           disabled:opacity-40;
+    min-height: 56px;
+  }
+  .booth-btn-submit {
+    @apply w-full py-4 px-6 text-base font-semibold rounded-2xl
+           bg-[#15803d] hover:bg-[#166534] active:bg-[#14532d]
+           text-white transition-colors
+           focus:outline-none focus:ring-4 focus:ring-green-200
+           disabled:opacity-40;
+    min-height: 56px;
+  }
+}

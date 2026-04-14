@@ -1,0 +1,124 @@
+---
+Organizations:
+  - &ElectionOrderer
+    Name: ElectionOrdererMSP
+    ID: ElectionOrdererMSP
+    MSPDir: crypto/ordererOrganizations/election.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('ElectionOrdererMSP.member')"
+      Writers:
+        Type: Signature
+        Rule: "OR('ElectionOrdererMSP.member')"
+      Admins:
+        Type: Signature
+        Rule: "OR('ElectionOrdererMSP.admin')"
+
+  - &ElectionOrg
+    Name: ElectionMSP
+    ID: ElectionMSP
+    MSPDir: crypto/peerOrganizations/election.com/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('ElectionMSP.admin', 'ElectionMSP.peer', 'ElectionMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('ElectionMSP.admin', 'ElectionMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('ElectionMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('ElectionMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.election.com
+        Port: 7051
+
+Capabilities:
+  Channel: &ChannelCapabilities
+    V2_0: true
+  Orderer: &OrdererCapabilities
+    V2_0: true
+  Application: &ApplicationCapabilities
+    V2_5: true
+
+Application: &ApplicationDefaults
+  Organizations:
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    LifecycleEndorsement:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"
+    Endorsement:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"
+  Capabilities:
+    <<: *ApplicationCapabilities
+
+Orderer: &OrdererDefaults
+  OrdererType: etcdraft
+  Addresses:
+    - orderer.election.com:7050
+  EtcdRaft:
+    Consenters:
+      - Host: orderer.election.com
+        Port: 7050
+        ClientTLSCert: crypto/ordererOrganizations/election.com/orderers/orderer.election.com/tls/server.crt
+        ServerTLSCert: crypto/ordererOrganizations/election.com/orderers/orderer.election.com/tls/server.crt
+  BatchTimeout: 2s
+  BatchSize:
+    MaxMessageCount: 500
+    AbsoluteMaxBytes: 99 MB
+    PreferredMaxBytes: 2 MB
+  Organizations:
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    BlockValidation:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+  Capabilities:
+    <<: *OrdererCapabilities
+
+Channel: &ChannelDefaults
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+  Capabilities:
+    <<: *ChannelCapabilities
+
+Profiles:
+  ElectionChannel:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *ElectionOrderer
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *ElectionOrg
